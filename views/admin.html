@@ -6,7 +6,14 @@
     <title>Panel de Administración</title>
     <link rel="stylesheet" href="../css/styles.css"> <style>
         body { padding: 40px 20px; }
-        .admin-container { max-width: 900px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.2); }
+        .admin-layout { display: flex; gap: 20px; align-items: flex-start; max-width: 1200px; margin: 0 auto; }
+        .sidebar { width: 220px; background: #ffffff; border-radius: 10px; padding: 14px; box-shadow: 0 0 12px rgba(0,0,0,0.08); position: sticky; top: 40px; height: fit-content; }
+        .sidebar h3 { margin-top: 0; color: #4F231C; font-size: 1rem; }
+        .sidebar a { display: block; padding: 8px 10px; color: #333; text-decoration: none; border-radius: 6px; margin-bottom:6px; }
+        .sidebar a:hover { background:#f4f4f4; }
+        .sidebar a.active { background: #4F231C; color: #fff; }
+        .content { flex: 1; }
+        .admin-container { max-width: 100%; margin: 0; background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.2); }
         .admin-container h1 { color: #2D343C; text-align: center; }
         .admin-container h2 { color: #2D343C; text-align: left; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid #f0f0f0; padding-bottom: 5px;} /* Estilo añadido para separar secciones */
         
@@ -77,10 +84,20 @@
     </style>
 </head>
 <body>
-    <div class="admin-container">
+    <div class="admin-layout">
+        <aside class="sidebar" aria-label="Menú administración">
+            <h3>Administración</h3>
+            <a href="#" class="menu-link" data-target="metrics">Métricas</a>
+            <a href="#" class="menu-link" data-target="pedidos">Pedidos</a>
+            <a href="#" class="menu-link" data-target="productos">Productos</a>
+            <a href="#" class="menu-link active" data-target="clientes">Clientes</a>
+            <a href="#" class="menu-link" data-target="usuarios">Usuarios</a>
+            <a href="../index.html" style="margin-top:8px; display:block;" class="btn-2">Volver al sitio</a>
+        </aside>
+        <div class="admin-container content">
         <h1>Panel de Administración</h1>
 
-        <h2>Métricas de Campaña "Pan de muerto para los vivos"</h2>
+        <h2 id="metrics">Métricas de Campaña "Pan de muerto para los vivos"</h2>
         <div class="stats-cards">
             <div class="card">
                 <h3>Clics Totales</h3>
@@ -104,14 +121,14 @@
             </div>
         </div>
 
-        <h2>Seguimiento de Pedidos Activos </h2>
+        <h2 id="pedidos">Seguimiento de Pedidos Activos </h2>
         <div class="tracking-container" id="tracking-container">
             </div>
 
         <a href="../index.html" class="btn-1" style="display: block; width: 200px; margin: 0 auto 30px; text-align: center;">Volver al Inicio</a> 
         
         <div class="form-container">
-            <h2>Añadir/Modificar Producto</h2>
+            <h2 id="productos">Añadir/Modificar Producto</h2>
             <form id="form-nuevo-producto">
                 <input type="hidden" id="producto-id">
                 <input type="text" id="nombre-producto" placeholder="Nombre del producto" required>
@@ -132,7 +149,72 @@
             </thead>
             <tbody id="stock-body"></tbody>
         </table>
+        
+        <h2 id="clientes">Clientes</h2>
+        <div class="clients-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px;">
+                <input id="clientes-search" placeholder="Buscar cliente por nombre o correo" style="flex:1; padding:8px; border-radius:6px; border:1px solid #ddd;">
+                <button id="btn-nuevo-cliente" class="btn-1" style="white-space:nowrap;">Nuevo Cliente</button>
+            </div>
+
+            <table style="margin-top:12px;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Empresa</th>
+                        <th>Correo</th>
+                        <th>Teléfono</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="clientes-body"></tbody>
+            </table>
+        </div>
+
+        <!-- Modales para clientes -->
+        <div id="modal-cliente" class="modal" style="display:none;">
+            <div class="modal-content" style="max-width:600px;">
+                <span class="close-button" id="close-modal-cliente">×</span>
+                <h3 id="modal-cliente-title">Nuevo Cliente</h3>
+                <form id="form-cliente">
+                    <input type="hidden" id="cliente-id">
+                    <input type="text" id="cliente-nombre" placeholder="Nombre" required style="width:100%; margin-bottom:8px;">
+                    <input type="text" id="cliente-empresa" placeholder="Empresa" style="width:100%; margin-bottom:8px;">
+                    <input type="email" id="cliente-correo" placeholder="Correo" required style="width:100%; margin-bottom:8px;">
+                    <input type="text" id="cliente-telefono" placeholder="Teléfono" style="width:100%; margin-bottom:8px;">
+                    <select id="cliente-estado" style="width:100%; margin-bottom:12px; padding:8px;"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select>
+                    <div style="display:flex; gap:10px; justify-content:flex-end;">
+                        <button type="button" class="btn-2" id="cancel-cliente">Cancelar</button>
+                        <button type="submit" class="btn-1">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal detalles e interacciones -->
+        <div id="modal-detalle" class="modal" style="display:none;">
+            <div class="modal-content" style="max-width:700px;">
+                <span class="close-button" id="close-modal-detalle">×</span>
+                <h3 id="detalle-nombre">Detalle Cliente</h3>
+                <div id="detalle-info" style="margin-bottom:12px; color:#333;"></div>
+                <h4>Historial de Interacciones</h4>
+                <div id="interacciones-list" style="max-height:240px; overflow:auto; background:#fff; padding:8px; border-radius:6px; border:1px solid #eee; margin-bottom:12px;"></div>
+                <form id="form-interaccion">
+                    <input type="hidden" id="inter-cliente-id">
+                    <input type="text" id="inter-tipo" placeholder="Tipo (email, llamada, nota)" style="width:100%; margin-bottom:8px;">
+                    <textarea id="inter-nota" placeholder="Escribe una interacción..." required style="width:100%; margin-bottom:8px; height:80px;"></textarea>
+                    <div style="display:flex; gap:10px; justify-content:flex-end;">
+                        <button type="button" class="btn-2" id="cancel-inter">Cancelar</button>
+                        <button type="submit" class="btn-1">Añadir Interacción</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        </div>
     </div>
     <script src="../js/admin.js"></script> 
+    <script src="../js/admin_clients.js"></script>
 </body>
 </html>

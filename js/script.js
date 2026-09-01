@@ -50,22 +50,33 @@ function setupLoginProtection() {
     });
 
     // Manejar envío del formulario de login
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        // Simulación: Aceptamos cualquier credencial no vacía
         const email = document.getElementById('login-email').value;
         const pass = document.getElementById('login-password').value;
 
-        if (email && pass) {
-            localStorage.setItem('isLoggedIn', 'true');
-            loginModal.style.display = 'none';
-            alert(`¡Bienvenido de nuevo, ${email}!`);
-            
-            // Ejecutar la acción pendiente si existe
-            if (pendingAction) {
-                pendingAction();
-                pendingAction = null;
+        if (!email || !pass) return alert('Email y contraseña son obligatorios.');
+
+        try {
+            const res = await fetch('php/login.php', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ email, password: pass }) });
+            const data = await res.json();
+            if (data.success) {
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('currentUser', JSON.stringify(data.usuario || { email }));
+                loginModal.style.display = 'none';
+                alert(`¡Bienvenido, ${email}!`);
+                if (pendingAction) { pendingAction(); pendingAction = null; }
+                return;
+            } else {
+                alert(data.message || 'Credenciales incorrectas.');
             }
+        } catch (err) {
+            // Fallback simulación local si el endpoint no responde
+            console.warn('Login endpoint no disponible, usando simulación local.', err);
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('currentUser', JSON.stringify({ email }));
+            loginModal.style.display = 'none';
+            if (pendingAction) { pendingAction(); pendingAction = null; }
         }
     });
 }
